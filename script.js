@@ -1,0 +1,204 @@
+console.log("Catálogo de Filmes funcionando!");
+
+const SUPABASE_URL = "https://bgjtutoqhbrkiamadcsn.supabase.co";
+const SUPABASE_CHAVE_PUBLICA = "sb_publishable_9JPDybTWsnPCvSIT_jZBxQ_QAt0PcLn";
+const banco = window.supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE_PUBLICA);
+
+let filmes =[];
+
+
+async function carregarFilmes() {
+  const resposta = await banco.from("filme").select("*").order("titulo");
+  if (resposta.error) {
+    console.log("Erro ao buscar filmes:", resposta.error);
+    return;
+  }
+  filmes = resposta.data;
+  mostrarFilmes();
+}
+
+function normalizar(texto) {
+  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function mostrarFilmes() {
+  const termo = normalizar(document.getElementById("busca").value.trim());
+  const lista = document.getElementById("lista-filmes");
+
+  if (termo === "") {
+    lista.innerHTML = "<li>Digite o nome do filme, ator ou produtora para consultar o estoque.</li>";
+    return;
+  }
+
+  const encontrados = filmes.filter(function (filme) {
+    return normalizar(filme.titulo).includes(termo)
+        || normalizar(filme.ator).includes(termo)
+        || normalizar(filme.produtora).includes(termo);
+  });
+
+  if (encontrados.length === 0) {
+    lista.innerHTML = "<li>Não tem em estoque</li>";
+    return;
+  }
+
+  lista.innerHTML = encontrados.map(function (filme) {
+    return "<li><strong>" + filme.capa + " " + filme.titulo + "</strong> — " + filme.quantidade +
+     " em estoque<br><small>" + filme.ator + " · " + filme.produtora + "</small>" +
+      (filme.sinopse ? "<details><summary>Sinopse</summary><small>" +
+         filme.sinopse + "</small></details>" : "") + "<br><button class=\"botao-editar\" type=\"button\" data-titulo=\"" +
+          filme.titulo + "\">Editar</button> <button class=\"botao-excluir\" type=\"button\" data-titulo=\"" +
+           filme.titulo + "\">Excluir</button></li>";
+     }).join("");
+}
+
+document.getElementById("busca").addEventListener("input", mostrarFilmes);
+mostrarFilmes();
+document.getElementById("botao-cadastrar").addEventListener("click", function () {
+  const formulario = document.getElementById("formulario-cadastro");
+  formulario.style.display = formulario.style.display === "none" ? "block" : "none";
+});
+
+let tituloEditando = null;
+document.getElementById("lista-filmes").addEventListener("click", async function (evento) {
+  if (!evento.target.classList.contains("botao-excluir")) {
+    return;
+  }
+
+  const titulo = evento.target.dataset.titulo;
+
+  if (!confirm("Excluir " + titulo + " do catálogo?")) {
+    return;
+  }
+
+  const resposta = await banco.from("filme").delete().eq("titulo", titulo);
+
+  if (resposta.error) {
+    alert("Não excluiu na nuvem. Tenta de novo.");
+    console.log("Erro ao excluir:", resposta.error);
+    return;
+  }
+
+  await carregarFilmes();
+});
+document.getElementById("botao-salvar").addEventListener("click", async function () {
+  const titulo = document.getElementById("novo-titulo").value.trim();
+  const ator = document.getElementById("novo-ator").value.trim();
+  const produtora = document.getElementById("nova-produtora").value.trim();
+  const quantidade = Number(document.getElementById("nova-quantidade").value) || 1;
+  const sinopse = document.getElementById("nova-sinopse").value.trim();
+
+  if (titulo === "") {
+    alert("Digite o nome do filme.");
+    return;
+  }
+
+  const jaExiste = filmes.some(function (filme) {
+    return normalizar(filme.titulo) === normalizar(titulo) &&
+      normalizar(filme.titulo) !== normalizar(tituloEditando || "");
+  });
+  if (jaExiste) {
+    alert("Esse filme já está no catálogo!");
+    return;
+  }
+
+  let resposta;
+  if (tituloEditando) {
+    const filmeAtual = filmes.find(function (filme) {
+      return filme.titulo === tituloEditando;
+    });
+    resposta = await banco.from("filme").update({
+      titulo: titulo, ator: ator, produtora: produtora,
+      quantidade: quantidade, capa: filmeAtual.capa, sinopse: sinopse
+    }).eq("titulo", tituloEditando);
+    tituloEditando = null;
+    document.getElementById("botao-salvar").textContent = "Salvar filme";
+  } else {
+    resposta = await banco.from("filme").insert({
+      titulo: titulo, ator: ator, produtora: produtora,
+      quantidade: quantidade, capa: "🎬", sinopse: sinopse
+    });
+  }
+
+  if (resposta.error) {
+    alert("Não salvou na nuvem. Tenta de novo.");
+    console.log("Erro ao salvar:", resposta.error);
+    return;
+  }
+
+  await carregarFilmes();
+
+  document.getElementById("novo-titulo").value = "";
+  document.getElementById("novo-ator").value = "";
+  document.getElementById("nova-produtora").value = "";
+  document.getElementById("nova-quantidade").value = "";
+  document.getElementById("nova-sinopse").value = "";
+  document.getElementById("formulario-cadastro").style.display = "none";
+  document.getElementById("busca").value = titulo;
+  mostrarFilmes();
+});
+
+document.getElementById("lista-filmes").addEventListener("click", function (evento) {
+  if (!evento.target.classList.contains("botao-editar")) {
+    return;
+  }
+
+  const filme = filmes.find(function (item) {
+    return item.titulo === evento.target.dataset.titulo;
+  });
+
+  tituloEditando = filme.titulo;
+  document.getElementById("novo-titulo").value = filme.titulo;
+  document.getElementById("novo-ator").value = filme.ator;
+  document.getElementById("nova-produtora").value = filme.produtora;
+  document.getElementById("nova-quantidade").value = filme.quantidade;
+  document.getElementById("nova-sinopse").value = filme.sinopse || "";
+  document.getElementById("formulario-cadastro").style.display = "block";
+  document.getElementById("botao-salvar").textContent = "Salvar alterações";
+  window.scrollTo(0, 0);
+});
+
+async function verificarLogin() {
+  const resposta = await banco.auth.getSession();
+
+  if (resposta.data.session) {
+    document.getElementById("tela-login").style.display = "none";
+    document.getElementById("botao-sair").style.display = "block";
+    await carregarFilmes();
+  } else {
+    document.getElementById("tela-login").style.display = "block";
+    document.getElementById("botao-sair").style.display = "none";
+    filmes = [];
+    mostrarFilmes();
+  }
+}
+
+document.getElementById("botao-entrar").addEventListener("click", async function () {
+  const email = document.getElementById("login-email").value.trim();
+  const senha = document.getElementById("login-senha").value;
+
+  if (email === "" || senha === "") {
+    alert("Digite o e-mail e a senha.");
+    return;
+  }
+
+  const resposta = await banco.auth.signInWithPassword({
+    email: email,
+    password: senha
+  });
+
+  if (resposta.error) {
+    alert("E-mail ou senha não conferem.");
+    console.log("Erro ao entrar:", resposta.error);
+    return;
+  }
+
+  document.getElementById("login-senha").value = "";
+  await verificarLogin();
+});
+
+document.getElementById("botao-sair").addEventListener("click", async function () {
+  await banco.auth.signOut();
+  await verificarLogin();
+});
+
+mostrarFilmes();
+verificarLogin();

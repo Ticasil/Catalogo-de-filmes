@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de Filmes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="tela-login">
+  <h2>Entrar</h2>
+  <input id="login-email" type="email" placeholder="E-mail">
+  <input id="login-senha" type="password" placeholder="Senha">
+  <button id="botao-entrar" type="button">Entrar</button>
+</div>
+<button id="botao-sair" type="button" style="display: none;">Sair</button>
+
+  <h1>🎬 Catálogo de Filmes</h1>
+  <p>Antes de comprar, procure aqui primeiro.</p>
+
+  <input id="busca" type="text" placeholder="Buscar por filme, ator ou produtora...">
+  <button id="botao-cadastrar" type="button">+ Cadastrar filme</button>
+  <div id="formulario-cadastro" style="display: none;">
+  <input id="novo-titulo" type="text" placeholder="Nome do filme">
+  <input id="novo-ator" type="text" placeholder="Ator principal">
+  <input id="nova-produtora" type="text" placeholder="Produtora">
+  <input id="nova-quantidade" type="number" placeholder="Quantidade em estoque">
+  <textarea id="nova-sinopse" rows="4" maxlength="500" placeholder="Sinopse"></textarea>
+  <button id="botao-salvar" type="button">Salvar filme</button>
+</div>
+
+
+  <h2>Filmes em estoque</h2>
+  <ul id="lista-filmes">
+    <li>O Último Samurai — 1 em estoque</li>
+    <li>Matrix — 1 em estoque</li>
+  </ul>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
