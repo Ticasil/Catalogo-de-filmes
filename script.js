@@ -99,6 +99,20 @@ document.getElementById("botao-salvar").addEventListener("click", async function
     alert("Esse filme já está no catálogo!");
     return;
   }
+    let capaEndereco = tituloEditando
+    ? filmes.find(function (filme) { return filme.titulo === tituloEditando; }).capa
+    : "🎬";
+  const arquivoCapa = document.getElementById("nova-capa").files[0];
+  if (arquivoCapa) {
+    const caminho = Date.now() + "-" + arquivoCapa.name.replace(/[^a-zA-Z0-9.]/g, "-");
+    const envio = await banco.storage.from("capas").upload(caminho, arquivoCapa);
+    if (envio.error) {
+      alert("Não enviou a foto da capa. Tenta de novo.");
+      console.log("Erro ao enviar capa:", envio.error);
+      return;
+    }
+    capaEndereco = banco.storage.from("capas").getPublicUrl(caminho).data.publicUrl;
+  }
 
   let resposta;
   if (tituloEditando) {
@@ -107,14 +121,14 @@ document.getElementById("botao-salvar").addEventListener("click", async function
     });
     resposta = await banco.from("filme").update({
       titulo: titulo, ator: ator, produtora: produtora,
-      quantidade: quantidade, capa: filmeAtual.capa, sinopse: sinopse
+      quantidade: quantidade, capa: capaEndereco, sinopse: sinopse
     }).eq("titulo", tituloEditando);
     tituloEditando = null;
     document.getElementById("botao-salvar").textContent = "Salvar filme";
   } else {
     resposta = await banco.from("filme").insert({
       titulo: titulo, ator: ator, produtora: produtora,
-      quantidade: quantidade, capa: "🎬", sinopse: sinopse
+      quantidade: quantidade, capa: capaEndereco, sinopse: sinopse
     });
   }
 
@@ -133,6 +147,7 @@ document.getElementById("botao-salvar").addEventListener("click", async function
   document.getElementById("nova-sinopse").value = "";
   document.getElementById("formulario-cadastro").style.display = "none";
   document.getElementById("busca").value = titulo;
+  document.getElementById("nova-capa").value = "";
   mostrarFilmes();
 });
 
