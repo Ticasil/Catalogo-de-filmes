@@ -41,7 +41,10 @@ function mostrarFilmes() {
   }
 
   lista.innerHTML = encontrados.map(function (filme) {
-    return "<li><strong>" + filme.capa + " " + filme.titulo + "</strong> — " + filme.quantidade +
+        const capaHtml = filme.capa && filme.capa.startsWith("http")
+      ? "<img class=\"capa-filme\" src=\"" + filme.capa + "\" alt=\"Capa de " + filme.titulo + "\">"
+      : filme.capa + " ";
+    return "<li>" + capaHtml + "</strong>" + filme.titulo.+ "</strong> — " + filme.quantidade +
      " em estoque<br><small>" + filme.ator + " · " + filme.produtora + "</small>" +
       (filme.sinopse ? "<details><summary>Sinopse</summary><small>" +
          filme.sinopse + "</small></details>" : "") + "<br><button class=\"botao-editar\" type=\"button\" data-titulo=\"" +
