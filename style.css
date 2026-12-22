@@ -151,3 +151,16 @@ summary {
 }
 
 .capa-filme { width: 120px; border-radius: 8px; display: block; margin-bottom: 8px; }
+
+#botao-preencher-foto {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  background: #2e6fdb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
