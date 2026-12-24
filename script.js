@@ -104,7 +104,7 @@ document.getElementById("botao-salvar").addEventListener("click", async function
   }
     let capaEndereco = tituloEditando
     ? filmes.find(function (filme) { return filme.titulo === tituloEditando; }).capa
-    : "🎬";
+        : capaSugerida || "🎬";
   const arquivoCapa = document.getElementById("nova-capa").files[0];
   if (arquivoCapa) {
     const caminho = Date.now() + "-" + arquivoCapa.name.replace(/[^a-zA-Z0-9.]/g, "-");
@@ -220,3 +220,76 @@ document.getElementById("botao-sair").addEventListener("click", async function (
 
 mostrarFilmes();
 verificarLogin();
+let capaSugerida = "";
+
+function fotoParaBase64(arquivo) {
+  return new Promise(function (resolve, reject) {
+    const img = new Image();
+    img.onload = function () {
+      const escala = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dados = canvas.toDataURL("image/jpeg", 0.8);
+      resolve(dados.split(",")[1]);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(arquivo);
+  });
+}
+
+document
+  .getElementById("botao-preencher-foto")
+  .addEventListener("click", async function () {
+    const arquivo = document.getElementById("nova-capa").files[0];
+    if (!arquivo) {
+      alert("Escolhe a foto da capa primeiro.");
+      return;
+    }
+    const botao = document.getElementById("botao-preencher-foto");
+    botao.textContent = "Lendo a foto...";
+    botao.disabled = true;
+    try {
+      const imagemBase64 = await fotoParaBase64(arquivo);
+      const resposta = await banco.functions.invoke("preencher-filme", {
+        body: { imagemBase64: imagemBase64, tipoImagem: "image/jpeg" },
+      });
+      if (resposta.error || !resposta.data || resposta.data.erro) {
+        alert(
+          (resposta.data && resposta.data.erro) ||
+            "Não consegui preencher. Tenta outra foto.",
+        );
+        return;
+      }
+      const opcoes = resposta.data.opcoes;
+      let filme = opcoes[0];
+      if (opcoes.length > 1) {
+        const lista = opcoes
+          .map(function (opcao, indice) {
+            return indice + 1 + ") " + opcao.titulo + " (" + opcao.ano + ")";
+          })
+          .join("\n");
+        const escolha = prompt(
+          "Achei mais de um. Digita o número:\n" + lista,
+          "1",
+        );
+        const numero = Number(escolha);
+        if (numero >= 1 && numero <= opcoes.length) {
+          filme = opcoes[numero - 1];
+        }
+      }
+      document.getElementById("novo-titulo").value = filme.titulo;
+      document.getElementById("novo-ator").value = filme.ator;
+      document.getElementById("nova-produtora").value = filme.produtora;
+      document.getElementById("nova-sinopse").value = filme.sinopse;
+      capaSugerida = filme.capa;
+      alert("Preenchido! Confere, põe a quantidade e salva.");
+    } catch (erro) {
+      console.log("Erro ao preencher com a foto:", erro);
+      alert("Algo falhou ao ler a foto. Tenta de novo.");
+    } finally {
+      botao.textContent = "Preencher com a foto";
+      botao.disabled = false;
+    }
+  });
