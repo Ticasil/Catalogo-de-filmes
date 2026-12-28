@@ -20,6 +20,18 @@ async function carregarFilmes() {
 function normalizar(texto) {
   return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
+function mostrarPrateleira() {
+	const prateleira = document.getElementById("prateleira");
+	const emEstoque = filmes.filter(function (filme) {
+	return filme.quantidade > 0;
+	});
+	prateleira.innerHTML = emEstoque.map(function (filme) {
+	if (filme.capa && filme.capa.startsWith("http")) {
+      return '<img class="capa-prateleira" src="' + filme.capa + '" alt="' + filme.titulo + '" data-titulo="' + filme.titulo + '">';
+    }
+    return '<div class="capa-prateleira" data-titulo="' + filme.titulo + '">🎬</div>';
+  }).join("");
+}
 function mostrarFilmes() {
   const termo = normalizar(document.getElementById("busca").value.trim());
   const lista = document.getElementById("lista-filmes");
