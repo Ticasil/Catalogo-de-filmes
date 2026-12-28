@@ -313,7 +313,15 @@ document.getElementById("prateleira").addEventListener("click", function (evento
   if (!titulo) {
     return;
   }
+
   document.getElementById("busca").value = titulo;
+  mostrarFilmes();
+});
+document.addEventListener("click", function (evento) {
+  if (evento.target.closest("input, button, li, .capa-prateleira, #formulario-cadastro")) {
+    return;
+  }
+  document.getElementById("busca").value = "";
   mostrarFilmes();
 });
 
