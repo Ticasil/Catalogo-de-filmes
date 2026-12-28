@@ -35,11 +35,13 @@ function mostrarPrateleira() {
 function mostrarFilmes() {
   const termo = normalizar(document.getElementById("busca").value.trim());
   const lista = document.getElementById("lista-filmes");
-
-if (termo === "") {
-  lista.innerHTML = "";
-  mostrarPrateleira();
-return;
+		  if (termo !== "") {
+    document.getElementById("prateleira").innerHTML = "";
+  }
+		if (termo === "") {
+	 	 lista.innerHTML = "";
+	 	 mostrarPrateleira();
+		return;
 }
   const encontrados = filmes.filter(function (filme) {
     return normalizar(filme.titulo).includes(termo)
