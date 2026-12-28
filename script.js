@@ -305,3 +305,13 @@ document
       botao.disabled = false;
     }
   });
+
+document.getElementById("prateleira").addEventListener("click", function (evento) {
+  const titulo = evento.target.dataset.titulo;
+  if (!titulo) {
+    return;
+  }
+  document.getElementById("busca").value = titulo;
+  mostrarFilmes();
+});
+
