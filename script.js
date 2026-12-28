@@ -120,7 +120,7 @@ document.getElementById("botao-salvar").addEventListener("click", async function
     ? filmes.find(function (filme) { return filme.titulo === tituloEditando; }).capa
         : capaSugerida || "🎬";
   const arquivoCapa = document.getElementById("nova-capa").files[0];
-  if (arquivoCapa) {
+    if (arquivoCapa && !capaSugerida) {
     const caminho = Date.now() + "-" + arquivoCapa.name.replace(/[^a-zA-Z0-9.]/g, "-");
     const envio = await banco.storage.from("capas").upload(caminho, arquivoCapa);
     if (envio.error) {
