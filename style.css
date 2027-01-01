@@ -169,12 +169,12 @@ summary {
   cursor: pointer;
 }
 #prateleira {
+justify-content: center;
 display: grid;
 grid-template-columns: repeat(auto-fill, minmax(110px, 140px));
 gap: 12px;
 margin-top: 16px;
 }
-
 .capa-prateleira {
   width: 100%;
   aspect-ratio: 2 / 3;
