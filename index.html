@@ -27,10 +27,12 @@
   <input id="novo-titulo" type="text" placeholder="Nome do filme">
   <input id="novo-ator" type="text" placeholder="Ator principal">
   <input id="nova-produtora" type="text" placeholder="Produtora">
-  <input id="nova-quantidade" type="number" placeholder="Quantidade em estoque">
+ <input id="nova-quantidade" type="number" placeholder="Quantidade em estoque" style="display: none;">
   <textarea id="nova-sinopse" rows="4" maxlength="500" placeholder="Sinopse"></textarea>
-    <label for="nova-capa">Foto da capa (opcional)</label>
-<input id="nova-capa" type="file" accept="image/*">
+<label class="botao-foto" for="foto-camera">📷 Tirar foto</label>
+<input id="foto-camera" class="campo-foto" type="file" accept="image/*" capture="environment">
+<label class="botao-foto" for="nova-capa">🖼️ Escolher da galeria ou do computador</label>
+<input id="nova-capa" class="campo-foto" type="file" accept="image/*">
     <button id="botao-preencher-foto" type="button">Preencher com a foto</button>
   <button id="botao-salvar" type="button">Salvar filme</button>
 </div>
