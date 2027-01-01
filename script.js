@@ -119,7 +119,7 @@ document.getElementById("botao-salvar").addEventListener("click", async function
     let capaEndereco = tituloEditando
     ? filmes.find(function (filme) { return filme.titulo === tituloEditando; }).capa
         : capaSugerida || "🎬";
-  const arquivoCapa = document.getElementById("nova-capa").files[0];
+  const arquivoCapa = document.getElementById("foto-camera").files[0] || document.getElementById("nova-capa").files[0];
     if (arquivoCapa && !capaSugerida) {
     const caminho = Date.now() + "-" + arquivoCapa.name.replace(/[^a-zA-Z0-9.]/g, "-");
     const envio = await banco.storage.from("capas").upload(caminho, arquivoCapa);
@@ -161,10 +161,12 @@ document.getElementById("botao-salvar").addEventListener("click", async function
   document.getElementById("novo-ator").value = "";
   document.getElementById("nova-produtora").value = "";
   document.getElementById("nova-quantidade").value = "";
+  document.getElementById("nova-quantidade").style.display = "none";
   document.getElementById("nova-sinopse").value = "";
   document.getElementById("formulario-cadastro").style.display = "none";
   document.getElementById("busca").value = titulo;
-  document.getElementById("nova-capa").value = "";
+ document.getElementById("nova-capa").value = "";
+document.getElementById("foto-camera").value = "";
   mostrarFilmes();
 });
 
@@ -182,6 +184,7 @@ document.getElementById("lista-filmes").addEventListener("click", function (even
   document.getElementById("novo-ator").value = filme.ator;
   document.getElementById("nova-produtora").value = filme.produtora;
   document.getElementById("nova-quantidade").value = filme.quantidade;
+  document.getElementById("nova-quantidade").style.display = "block";
   document.getElementById("nova-sinopse").value = filme.sinopse || "";
   document.getElementById("formulario-cadastro").style.display = "block";
   document.getElementById("botao-salvar").textContent = "Salvar alterações";
@@ -256,7 +259,7 @@ function fotoParaBase64(arquivo) {
 document
   .getElementById("botao-preencher-foto")
   .addEventListener("click", async function () {
-    const arquivo = document.getElementById("nova-capa").files[0];
+   const arquivo = document.getElementById("foto-camera").files[0] || document.getElementById("nova-capa").files[0];
     if (!arquivo) {
       alert("Escolhe a foto da capa primeiro.");
       return;
@@ -297,8 +300,8 @@ document
       document.getElementById("novo-ator").value = filme.ator;
       document.getElementById("nova-produtora").value = filme.produtora;
       document.getElementById("nova-sinopse").value = filme.sinopse;
-      capaSugerida = filme.capa;
-      alert("Preenchido! Confere, põe a quantidade e salva.");
+	  capaSugerida = filme.capa;
+      alert("Preenchido! Confere e salva.");
     } catch (erro) {
       console.log("Erro ao preencher com a foto:", erro);
       alert("Algo falhou ao ler a foto. Tenta de novo.");
@@ -324,4 +327,22 @@ document.addEventListener("click", function (evento) {
   document.getElementById("busca").value = "";
   mostrarFilmes();
 });
+function fotoEscolhida(evento) {
+  if (!evento.target.files[0]) {
+    return;
+  }
+
+  if (evento.target.id === "foto-camera") {
+    document.getElementById("nova-capa").value = "";
+  } else {
+    document.getElementById("foto-camera").value = "";
+  }
+
+  if (!tituloEditando) {
+    document.getElementById("botao-preencher-foto").click();
+  }
+}
+
+document.getElementById("foto-camera").addEventListener("change", fotoEscolhida);
+document.getElementById("nova-capa").addEventListener("change", fotoEscolhida);
 
